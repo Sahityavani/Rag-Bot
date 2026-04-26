@@ -1,0 +1,345 @@
+10 Enumeration
+Collecting information about the target company
+from the Internet, climbing through trashcans,
+walking the halls, or talking to friends is considered
+passive information collection because there is little
+direct interaction with the target. During the recon
+naissance phase the tester looks for information that
+is readily available, collecting data that can provide
+greater insights when combined, and setting the
+foundation for an all-out attack.
+The enumeration phase takes on a much more aggressive collection tactic by
+interacting with systems and networking elements to gather as much information as
+possible. This goes beyond scanning systems and introduces the attack elements of
+the test.
+Remember the fine line mentioned in the previous chapter? This is crossing it
+by aggressively pulling information from systems to see what is being offered as
+well as starting the initial process for building a plan for attack.
+An enumeration may be as simple as running a port scanner that makes requests
+to remote systems to determine if a port is available and responding, a continuation
+of the technical elements of reconnaissance. The next step is to interact with the
+service being offered or to work a way through filtering routers and firewalls to peer
+deeper into systems. For example, NMap has a multitude of options that can be used
+to squeeze much information out of a system.
+However, there is a nontechnical objective. The goal is to begin the process of
+analysis of the data collected. By using information from the previous phase with
+the data collected directly from the target’s network, you can build an accurate
+picture of the network and applications. This will help prepare for an attack and
+refine the vulnerability analysis phase.
+ENUMERATION TECHNIQUES
+So, you need to extract information from a network and dig your way past firewalls
+or other filtering devices to see what’s on the other side. Thanks to TCP/IP funda
+mentals and protocol weaknesses, certain packet types can be used to collect infor
+mation systems typically do not offer readily. (It should be noted that several sources
+were used to gather this information, most notably a paper authored by Fyodor,
+creator of NMap, in 1997.) Although many of the techniques are old, they remain
+useful given that they are based on protocol weaknesses, a protocol used by most
+systems. However, as the awareness of such tactics is raised, vendors implement
+changes to accommodate their responses to these types of scans. The goal is to
+demonstrate that it is possible to dig deeper into systems and networks to gather
+© 2005 by CRC Press LLC
+useful information as opposed to simply scanning a network to see what’s being
+offered. Also, keep in mind that there are hundreds of tactics that are introduced
+here that will be more effective given today’s heightened security awareness.
+• Connection Scanning. At the most basic level, the TCP connect function
+is used by a system to interact with various ports. By sending a connect
+to a port you can determine if the port is “listening.” A service typically
+accepts connections to specific TCP ports to establish communications
+with a remote system. In most operating systems there is a single process
+running that manages initial connections and will pass the request to a
+running process. The advantage to this is you rarely need permissions to
+establish an initial connection. Unless the port is controlled by an inter
+mediate device (e.g., firewall) that authenticates the session, the system
+will usually respond to the request (if the port is active). Once the session
+is established it is up to the service to authenticate, but by then we know
+the service is running. The problem is, of course, that people are very
+aware of these types of probing and controlled services will be aggres
+sively filtered or monitored, both leading to detection.
+• SYN Scanning. Briefly described earlier, during a session initiation the
+source system sends a SYN packet requesting a connection on an inter
+esting port. If the port is active and accepting connections the service will
+respond with a SYN/ACK, effectively acknowledging the connection.
+When the SYN/ACK is received you immediately respond with an RST
+(reset) to tear down the connection. The advantage is that some filtering
+devices, especially ones that do not monitor sessions, may let this get
+through. The downside is that in the early 1990s, when DoS attacks were
+growing in popularity, the SYN flood was a common type of attack. There
+fore, many security devices will immediately pick this up as an attack.
+• FIN Scanning. Opening connections or performing a “half-open” scan,
+such as the SYN scan, can be noisy and draw attention to the process. As
+mentioned, most security-aware devices will not allow this type of activity
+and most certainly log it as an attack. FIN (FINish) packets, on the other
+hand, have the potential to bypass several types of controls if not config
+ured properly. First identified and documented by Uriel Maimon, the
+technique is founded on a TCP RFC requirement that if a closed port (one
+without a corresponding service) receives a FIN packet the response will
+be an RST packet. If an open port or listening port receives a FIN packet
+it may not respond at all depending on the type of OS employed. There
+fore, this technique can be used to bypass firewalls and routers to gain a
+better understanding of operating systems and, in some cases, what ports
+are potentially in use.
+• Fragment Scanning. There is an option in TCP to fragment the packet
+into smaller packets forcing the system to accept all of the packets to
+reassemble the final packet for processing. Therefore, to scan a system
+behind a firewall or through another box acting as a gateway, you can
+break up the probing packet into tiny little ones in an effort to confuse
+© 2005 by CRC Press LLC
+the security systems. This is an old technique and many security systems
+will catch this in a second. However, over the past couple of years hackers
+have been sending fragments at certain intervals to slightly overlap the
+session state table of firewalls and IDSs, but not so long that the targeted
+system gives up. Therefore, a fragment is sent through the firewall and to
+the target computer. The computer may wait X seconds for the next packet
+before dropping the session. In contrast, the firewall may only monitor
+the session for Y seconds. By setting the interval to less than X and greater
+than Y, the technique has a better chance of going undetected. Keep in
+mind that today’s firewalls or IDSs usually queue the fragments before
+sending, but there is always a chance for a misconfiguration.
+• TCP Reverse IDENT Scanning. The IDENT protocol is used to identify
+the owner of a connection. By sending the system a port pair, the IDENT
+service will respond with the owner of the connection and ultimately the
+owner of the process. Originally identified by Dave Goldsmith in 1996,
+the IDENT protocol will disclose owner information even if the original
+port used is not associated with the service being queried. The reality is
+that most systems do not run IDENT because why would you run a service
+designed to provide information? Nevertheless, some custom applications
+may require the protocol for various purposes, but IDENT will be blocked
+and logged. Therefore, this technique is best used on internal systems, or
+when there is a clear path into the internal network.
+• FTP Bounce Scanning. The FTP protocol uses a control connection and
+a data connection to support the entire session. The control connection is
+for commands and other user interaction, whereas the data connection is
+specifically for data transfer. An interesting protocol feature is that the
+data and control connections do not have to be to or from the same system.
+Therefore, it is feasible to connect to a system and send data to any other
+system: this can be bad. However, this can provide an opportunity to use
+an FTP server to proxy scans on behalf of the tester by manipulating the
+control and data channels. For example, you connect to an FTP server
+and use the PORT command to declare a listening port on a target system
+and then run a LIST forcing the control channel to request data from a
+remote system on the port specified. If the port is listening, the system
+may respond; if not you’ll receive a data error. To test the next port, you
+specify the new one and run LIST again. Keep in mind that several things
+have to break down for this to be successful, but it is plausible nonetheless.
+• UDP Scanning. Up until this point all the scanning was founded on TCP,
+a connection-oriented protocol that may offer information about the state
+of a port. UDP, on the other hand, is connectionless and is not required
+to acknowledge a session. Even though UDP scans will not receive a reply
+from a remote port, in the event there is no service listening some systems
+will send an ICMP message stating the port is unreachable. Therefore,
+one can conclude the nonresponsive ports are open. Of course, when you
+rely on ICMP for penetration testing you’re going to be disappointed because
+nearly every firewall and router will block ICMP messages making it look
+© 2005 by CRC Press LLC
+like all the ports are open. The one true advantage to UDP scanning is
+f
+inding high UDP ports associated with known vulnerabilities in services
+or even a Trojan hiding on a previously compromised system.
+• ACK Scanning. Sometimes you may want to know the type of filtering
+devices between you and the target. Is it a stateful firewall monitoring all
+the sessions or is it a router just performing port filtering? By sending a
+packet with the port defined and the ACK bit set, a router will typically
+pass the packet and you will receive an RST from the system. If the
+gateway is a firewall, you probably won’t get anything in return.
+There are many variations on this theme. However, it is necessary to know there
+is a technical objective and a nontechnical soft objective to collecting and using data
+during the enumeration phase. The goal is to get as much information as possible,
+even if it means digging with an axe, for the tester to move to the next phases. You
+can consider this the past opportunity to investigate systems and applications to start
+the attack process. It is also the end of an engagement where a company does not
+want vulnerabilities exploited, or a stopping point to get approval for attacking
+identified weaknesses.
+SOFT OBJECTIVE
+Enumeration is focused on the act of investigating various characteristics about the
+target’s technical elements by interacting with operating systems, applications, ser
+vices, and anything that can be used to gain more data about the target. Moreover,
+the enumeration phase is the last opportunity, prior to developing an attack plan and
+performing the exploitation phase, to take a comprehensive look at the reconnais
+sance data combined with the technical information obtained from the target’s
+environment.
+Therefore, at the completion of the enumeration phase, the tester has a collection
+of data from querying the technical environment in addition to other forms of
+information collected from the reconnaissance phase. With an initial picture of the
+technical landscape combined with other evidence the tester can begin to make
+assumptions and various conclusions about the target’s security posture.
+As with many things, this happens subconsciously for a professional ethical
+hacker who is completely unaware he is performing a viable comparison. Although
+seemingly obvious, without a commitment to perform the task at a dedicated point
+within the engagement there is the potential for poor conclusions affecting the
+exploitation. When the tester makes a concerted effort to analyze the data in prep
+aration for the following phases, many assumptions prove to be correct and support
+ive throughout the entire process.
+Given that the next phase is investigating known or potential vulnerabilities with
+the collected information, it is necessary to look at the data in a manner that will
+expose vulnerabilities that are not directly identified. An analogy would be to
+compare the process with how astronomers locate and classify black holes or dwarfs.
+By observing color shifts, celestial movements, and looking for certain elements that
+are produced by massive gravitation they can make determinations about something
+© 2005 by CRC Press LLC
+they cannot see or directly measure. In great contrast, a tester does not have a set
+of mathematical equations and templates to work from and must use intuition and
+experience, a defining factor in great testers and hackers alike.
+Dedicating time to look for “black holes” can be very valuable. It makes up for
+the lack of time to fully investigate all opportunities. Eventually, the analysis will
+promote effective research during the vulnerability analysis phase. Enumeration and
+vulnerability analysis are inherently linked and a security consultant performing a
+penetration test will not only go back and forth between the two phases regularly,
+but will return to this point for more guidance in later phases.
+LOOKING AROUND OR ATTACK?
+The enumeration phase is pretty straightforward and there is not much need to
+explain the concept in great detail. The most fundamental characteristic to remember
+is enumeration is somewhere between collecting available information and attacking
+a target. For example, introduced above, active and interactive scanning are used to
+pull information about the target system by sending packets to the target system in
+an effort to determine the status of the system and what services it is offering.
+It is necessary to be able to make these determinations during and after the
+engagement because some clients may perceive the enumeration of systems as an
+unauthorized attack. For companies wanting to be more involved in the process and
+concerned about system integrity or overly adventurous testers, the value of delin
+eating between an attack and enumeration can be immeasurable when faced with
+negative side effects of the test.
+It is important to consider the potential impact on systems and networks when
+aggressive tactics are used to survey systems. For example, a firewall may permit
+fragmented packets to pass, allowing the tester to query the targeted server unde
+tected. But there is the potential for the server to react in unexpected ways, causing
+service or total system failure. In many planning meetings before an engagement,
+companies typically focus a great deal of attention on the potential negative impacts
+of the exploitation phase. This is natural considering the tester is prying open holes
+trying to gain access and computers and applications may fall victim to their own
+inability to withstand the attack. However, it is very rare to question the enumeration
+phase of the engagement, which potentially has the risks.
+If this is a cause for concern when planning a test you should investigate the tools
+and tactics used by the consulting firm. Of course, you’ll have to feel comfortable in
+your knowledge of possible side effects and discussing these with the Red Team.
+NOTE 15: IS IT SCANNING OR EXPLOITATION?
+During a penetration test, the consultant was performing a minor ping sweep
+followed by a targeted port scan that included only the lower TCP application
+ports. Using only the basic features of NMap, the consultant did not employ
+stealth scanning or any other specialized protocol manipulation that had the
+potential to harm the targeted systems.
+© 2005 by CRC Press LLC
+Only hours later the White Team was notified that the tester was attacking
+the network, a phase of the test not approved at that point in time. The company’s
+management was furious and insisted the scan was actually an attack, effectively
+going beyond the scope and risking an outage.
+After the test was stopped, it took several meetings to explain the difference
+between scanning and attacking a system. However, it became exceedingly clear
+that there is a very thin line and it’s very much open to interpretation. If a scan
+manipulates packets to get to a system, isn’t that exploiting a vulnerability in
+the protocol and filtering systems? Well, the reality is when compared to pulling
+100,000 credit card numbers from a database a scan looks pretty tame.
+The lesson to be learned is when a test is only employed to identify weak
+nesses that may be approved for exploitation later in the engagement (or never)
+it is critical for everyone involved to appreciate the concept of enumeration.
+Yes, some sensitive organizations may interpret scanning as exploitation, but
+the reality is you have to investigate systems to know what the real and risk
+laden vulnerabilities are, otherwise you’ll never get off the ground.
+ELEMENTS OF ENUMERATION
+Moving from passive scans and information collection into an aggressive, interactive
+information-gathering technique provides a number of opportunities to obtain valu
+able characteristics that can be used to begin the development of a comprehensive
+attack plan. There are many different types of technology that can be pulled from
+and within each type there are layers of system interaction that represent their own
+insecurities. Depending on the system type, such as a server, router, switch, remote
+access system, or phone system, there is data that can be pulled to be used later
+during the vulnerability analysis phase. Following are some examples of data and
+system types:
+• Account Data. There are some applications and even services that have
+the potential to expose user and system account information. In the hands
+of a hacker, knowing user account names and if they are logged on can
+be very valuable when executing an attack. Microsoft publishes available
+shares to anonymous remote queries. If not configured to eliminate this
+threat, a tester can execute a simple command to enumerate the shares
+offered by that system.
+• Architecture. While performing enumeration, the tools and techniques
+used have the potential to expose traces of the logical architecture. By
+evaluating the response of systems to a given request, it is possible to
+make assumptions about how the network is configured. It is not uncom
+mon for several networks to be scanned resulting in identical data on a
+specific set of IP addresses. After further investigation a multi-homed
+server is revealed that is connected to more than one network. In addition
+to determining the number and types of systems, it is possible to identify
+© 2005 by CRC Press LLC
+network elements. Although many firewalls can be configured in “stealth”
+mode, that is, all packets directed at the firewall are simply discarded and
+logged, it is still trivial to determine the type and configuration of the
+f
+irewall (but not without exponentially increasing the risk of being dis
+covered). There are many Internet-facing architectures that employ mul
+tiple layers of firewalls performing different tasks, such as the first layer
+providing NAT and the second filtering traffic. By investing remote IP
+addresses with different methods, the response can provide insights as to
+which systems are performing what security services, and based on that
+information a picture of the environment will begin to surface.
+• Operating Systems. Thanks to tools such as NMap it is possible to identify
+the type of operating system and version of a target system. This is
+especially valuable for a hacker to begin to formulate an attack strategy.
+Although OS fingerprinting is typically considered a passive scan and
+usually falls into the reconnaissance phase of an engagement, there are
+aggressive forms of scans and system interaction that can be used to gain
+much of the same information when tools like NMap do not work. Less
+accurate and certainly not automated, by manually collecting information
+from various services running on a target system, a tester can make
+assumptions about the version of the operating system. For example, if a
+Microsoft Exchange 5.5 SMTP service is running you can readily con
+clude that the software is running an older version of NT, such as NT 4.0,
+but not before NT 4.0 service pack 3. However, as expected, the ability
+to determine intimate details about a Microsoft system is not difficult by
+any stretch of the imagination, simply because there are only so many
+variations. In contrast, UNIX systems can represent an enormous chal
+lenge in attempting to determine what version or even flavor the operating
+system is. Certain distributions of Linux have unique characteristics help
+ing the identification process, but remain challenging because kernels can
+be compiled in many ways and the use of modules can skew the results.
+In addition to Linux, there are simply so many derivatives of UNIX
+operating systems the tester has to make some broad conclusions about
+the specific version. For example, BSD, Linux, Nokia IPSO, and even
+Inferno will respond very similarly when investigated using the same
+technique. In most cases, the operating system version and type is iden
+tified by other related attributes associated with the system, for example,
+a known application that can exist only on a handful of systems types.
+• Wireless Networks. Wireless networks offer a plethora of opportunities
+for attackers. First, if there are no access controls placed on the network,
+anyone with a wireless adapter can join. Moreover, if it is wide open, not
+only can the tester learn about the internal network and all that it implies,
+but it conveys a sense of insecurity for the entire organization. Based on
+this interpretation, more aggressive tactics may be used that, in order to
+not be detected, would normally not be employed or the tactics would be
+considered too basic for the typical network.
+© 2005 by CRC Press LLC
+Beyond conclusions made about a company based on the security applied
+to a wireless network, the access can be used to learn more about the inner
+workings of the target’s network. If the wireless network falls within the
+scope of the engagement, the tester has the option to launch an attack
+through the wireless access. If the wireless network is out of bounds but
+physical security is included, then the access can be used to learn enough
+information to support the Internet-based attack.
+The latter example may seem like an oxymoron. If the tester has access
+to the wireless network then an attack should be a viable avenue to dem
+onstrate a vulnerability of substantial magnitude. Why would you simply
+learn about the network to try to manage an attack from a more difficult
+source point on the Internet? This is why planning is so important. The
+network may be under development or there may be a temporary addition
+to the network to accommodate a specific project. During the planning this
+may have been the unspoken reasoning of the customer in limiting the
+attack. It could have been the consultant’s own recommendation based on
+the same information, concluding an attack via the wireless network would
+not be as valuable because it is temporary or in transition. On the other
+hand, learning about the internal operations and infrastructure could be
+construed as “cheating” on the part of the tester. It is at this point informa
+tion falls into admissible evidence. For example, the tester may have been
+investigating wireless opportunities and stumbled across an open network.
+In the deliverable and final presentation the information obtained from the
+network may be presented to demonstrate the weakness, but the information
+may not have been used for exploitation.
+• Applications. Applications can be a great source of information. They
+maintain data and sometimes manage their own access controls, which may
+be substantially weaker than what other systems may provide. Furthermore,
+applications can tell a lot about the target company: preferred systems,
+services being offered or used internally, critical to business, and types of
+data one should be looking to find. For example, if a tester finds AutoDesk
+is being used extensively in an organization, it would be a natural conclusion
+that once access to an internal system is realized, DWG files could represent
+sensitive material. If it is a graphics company and Adobe Photoshop is in
+high use, the tester would look for PSD files containing proprietary graph
+ics. 

@@ -1,0 +1,8 @@
+langchain → core framework
+langchain-community → loaders + FAISS wrapper
+langchain-huggingface → embeddings
+langchain-text-splitters → chunking text
+faiss-cpu → vector database
+pypdf → read PDF files
+sentence-transformers → embedding model support
+numpy → required dependency for ML operations
